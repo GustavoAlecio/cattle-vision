@@ -13,6 +13,9 @@ venv/
 data/videos/*.mp4
 data/videos/*.avi
 data/videos/*.mov
+data/images/*.jpg
+data/images/*.jpeg
+data/images/*.png
 data/annotations/*.json
 *.weights
 *.pt
