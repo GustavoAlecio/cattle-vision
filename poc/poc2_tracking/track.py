@@ -27,15 +27,17 @@ def parse_args():
     parser.add_argument("--video", type=str, required=True, help="Path to input video")
     parser.add_argument("--model", type=str, default="yolov8m.pt", help="YOLO model to use")
     parser.add_argument("--conf", type=float, default=0.25, help="Confidence threshold")
-    parser.add_argument("--sample-rate", type=int, default=5, help="Process 1 every N frames")
+    parser.add_argument("--sample-rate", type=int, default=3, help="Process 1 every N frames")
     parser.add_argument("--ground-truth", type=int, default=None, help="Real cattle count for comparison")
     parser.add_argument("--output-dir", type=str, default="output", help="Directory for results")
     parser.add_argument("--save-video", action="store_true", help="Save annotated video with tracking IDs")
+    parser.add_argument("--lost-buffer", type=int, default=90, help="Frames to keep lost tracks alive")
     return parser.parse_args()
 
 
 def run_tracking(video_path: str, model_name: str, conf: float, sample_rate: int,
-                 ground_truth: int | None, output_dir: str, save_video: bool):
+                 ground_truth: int | None, output_dir: str, save_video: bool,
+                 lost_buffer: int = 90):
     video_path = Path(video_path)
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -61,12 +63,14 @@ def run_tracking(video_path: str, model_name: str, conf: float, sample_rate: int
     print()
 
     # Tracker
+    effective_fps = int(fps) // sample_rate
     tracker = sv.ByteTrack(
         track_activation_threshold=conf,
-        lost_track_buffer=30,
-        minimum_matching_threshold=0.8,
-        frame_rate=int(fps) // sample_rate,
+        lost_track_buffer=lost_buffer,
+        minimum_matching_threshold=0.5,
+        frame_rate=effective_fps,
     )
+    print(f"Tracker: lost_buffer={lost_buffer}, match_threshold=0.5, effective_fps={effective_fps}")
 
     # Annotators
     box_annotator = sv.BoxAnnotator()
@@ -184,4 +188,5 @@ if __name__ == "__main__":
         ground_truth=args.ground_truth,
         output_dir=args.output_dir,
         save_video=args.save_video,
+        lost_buffer=args.lost_buffer,
     )
