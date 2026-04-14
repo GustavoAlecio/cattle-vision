@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+*.egg
+
+# Data
+data/videos/*.mp4
+data/videos/*.avi
+data/videos/*.mov
+data/annotations/*.json
+*.weights
+*.pt
+*.onnx
+*.tflite
+*.mlmodel
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# POC outputs
+poc/*/output/
+poc/*/runs/
+poc/*/.venv/
+
+# Ultralytics
+runs/
